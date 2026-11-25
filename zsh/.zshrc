@@ -252,3 +252,6 @@ _fzf_comprun() {
 
 # Initialize fast node manager (fnm) — last to win PATH over Homebrew node
 eval "$(fnm env --use-on-cd --version-file-strategy=recursive --shell zsh)"
+
+# Queue integration test suites behind the machine-wide suite lock (shared with genba).
+[[ -f "$HOME/dev/backrs/scripts/test-queue.zsh" ]] && source "$HOME/dev/backrs/scripts/test-queue.zsh"
