@@ -53,5 +53,5 @@ alias openports="echo list open ports; sudo lsof -i -n -P | grep TCP"
 alias nukemodules="echo delete node_modules; rm -fr node_modules"
 
 function docker-exec() {
-  docker exec -it {$@} sh
+  docker exec -it "$@" sh
 }
