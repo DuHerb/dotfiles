@@ -32,7 +32,8 @@ export PATH="/opt/homebrew/opt/openjdk@21/bin:$PATH"
 
 # Android SDK configuration
 export ANDROID_SDK_ROOT="$HOME/Library/Android/sdk"
-export PATH="$PATH:$ANDROID_SDK_ROOT/{emulator,tools,tools/bin,platform-tools}"
+# Brace expansion does not happen inside double quotes, so list each directory
+export PATH="$PATH:$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/tools:$ANDROID_SDK_ROOT/tools/bin:$ANDROID_SDK_ROOT/platform-tools"
 
 # Load secrets (tokens, API keys) from a non-tracked file
 [[ -f "$HOME/.secrets" ]] && source "$HOME/.secrets"
@@ -136,7 +137,7 @@ fi
 
 # Claude
 alias cld='claude'
-alias bucld='brew upgrade claude-code'
+alias bucld='brew upgrade --cask claude-code@latest'
 cldsid() {
   CLAUDE_CODE_TASK_LIST_ID="$1" claude
 }
