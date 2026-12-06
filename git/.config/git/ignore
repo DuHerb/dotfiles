@@ -21,3 +21,5 @@
 .env
 .env.local
 .env.*.local
+
+**/.claude/.cc-writes/
