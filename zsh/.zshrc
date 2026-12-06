@@ -264,16 +264,23 @@ eval "$(fnm env --use-on-cd --version-file-strategy=recursive --shell zsh)"
 export FORCE_HYPERLINK=1
 
 # OpenAI key for local Backrs tooling (suggest-tier.py's classifier).
-# Read from the login Keychain (~20ms) rather than `op read` (~1.5s per shell).
-# One-time setup per machine:
-#   security add-generic-password -U -a "$USER" -s backrs-openai-local -w   # prompts for the key
-# Falls back to 1Password when the Keychain item is missing and `op` is installed.
-# Empty otherwise; the tier script then uses path rules only.
-OPENAI_API_KEY="$(security find-generic-password -a "$USER" -s backrs-openai-local -w 2>/dev/null)"
-if [[ -z "$OPENAI_API_KEY" ]] && (( $+commands[op] )); then
-  OPENAI_API_KEY="$(op read --account my.1password.com 'op://Personal/Backrs - OpenAI key - Local Dev/credential' 2>/dev/null)"
+# Shell startup reads only the login Keychain, which is silent. 1Password is never
+# called here: an `op read` at startup raised a 1Password prompt in every new shell.
+# Without the Keychain item the variable stays unset and the tier script uses path rules only.
+# One-time setup per machine (the only time 1Password asks):  openai-key-seed
+if OPENAI_API_KEY="$(security find-generic-password -a "$USER" -s backrs-openai-local -w 2>/dev/null)"; then
+  export OPENAI_API_KEY
+else
+  unset OPENAI_API_KEY
 fi
-export OPENAI_API_KEY
+
+openai-key-seed() {
+  local key
+  key="$(op read --account my.1password.com 'op://Personal/Backrs - OpenAI key - Local Dev/credential')" || return
+  security add-generic-password -U -a "$USER" -s backrs-openai-local -w "$key" &&
+    export OPENAI_API_KEY="$key" &&
+    echo "Saved to Keychain (backrs-openai-local); new shells load it without 1Password."
+}
 
 # Queue integration test suites behind the machine-wide suite lock (shared with genba).
 [[ -f "$HOME/dev/backrs/scripts/test-queue.zsh" ]] && source "$HOME/dev/backrs/scripts/test-queue.zsh"
