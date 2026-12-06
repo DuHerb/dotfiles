@@ -25,7 +25,6 @@ brew "neovim"                # Ambitious Vim-fork focused on extensibility and a
 
 # Dev runtimes & package managers
 brew "fnm"                   # Fast and simple Node.js version manager
-brew "node"                  # Open-source, cross-platform JavaScript runtime environment
 brew "pnpm"                  # Fast, disk space efficient package manager
 brew "yarn"                  # JavaScript package manager
 brew "oven-sh/bun/bun"       # Incredibly fast JavaScript runtime, bundler, transpiler and package manager
@@ -43,10 +42,6 @@ brew "postgresql@14"         # Object-relational database system
 # Git & Docker helpers
 brew "lazygit"               # Simple terminal UI for git commands
 brew "jesseduffield/lazydocker/lazydocker"  # A simple terminal UI for docker
-
-# Zsh plugins
-brew "zsh-autosuggestions"   # Fish-like fast/unobtrusive autosuggestions for zsh
-brew "zsh-syntax-highlighting" # Fish shell like syntax highlighting for zsh
 
 # Services
 brew "firebase-cli"          # Firebase command-line tools
