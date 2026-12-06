@@ -55,7 +55,7 @@ brew "stripe/stripe-cli/stripe" # Stripe CLI utility
 # Casks
 cask "alt-tab"               # Enable Windows-like alt-tab
 cask "android-platform-tools" # Android SDK component
-cask "claude-code"           # Terminal-based AI coding assistant
+cask "claude-code@latest"    # Terminal-based AI coding assistant (latest channel; plain "claude-code" is the stable channel)
 cask "font-caskaydia-mono-nerd-font"
 cask "font-symbols-only-nerd-font"
 cask "ghostty"               # Terminal emulator that uses platform-native UI and GPU acceleration
