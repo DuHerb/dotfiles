@@ -14,11 +14,18 @@ export PATH="/opt/homebrew/bin:$PATH"
 # Add local bin directory to PATH
 export PATH="$HOME/.local/bin:$PATH"
 
-# Rust/Cargo
-. "$HOME/.cargo/env"
+# Rust/Cargo (not installed by bootstrap; skip when absent)
+[[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
 
-# JAVA_HOME (using Java 21)
-export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+# JAVA_HOME (using Java 21). java_home only sees JDKs linked into
+# /Library/Java/JavaVirtualMachines; fall back to the Homebrew keg when it is not.
+if JAVA_HOME=$(/usr/libexec/java_home -v 21 2>/dev/null); then
+  export JAVA_HOME
+elif [[ -d /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ]]; then
+  export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+else
+  unset JAVA_HOME
+fi
 
 # OpenJDK 21
 export PATH="/opt/homebrew/opt/openjdk@21/bin:$PATH"
@@ -252,6 +259,21 @@ _fzf_comprun() {
 
 # Initialize fast node manager (fnm) — last to win PATH over Homebrew node
 eval "$(fnm env --use-on-cd --version-file-strategy=recursive --shell zsh)"
+
+# Clickable OSC 8 links in Claude Code under herdr, which it does not auto-detect
+export FORCE_HYPERLINK=1
+
+# OpenAI key for local Backrs tooling (suggest-tier.py's classifier).
+# Read from the login Keychain (~20ms) rather than `op read` (~1.5s per shell).
+# One-time setup per machine:
+#   security add-generic-password -U -a "$USER" -s backrs-openai-local -w   # prompts for the key
+# Falls back to 1Password when the Keychain item is missing and `op` is installed.
+# Empty otherwise; the tier script then uses path rules only.
+OPENAI_API_KEY="$(security find-generic-password -a "$USER" -s backrs-openai-local -w 2>/dev/null)"
+if [[ -z "$OPENAI_API_KEY" ]] && (( $+commands[op] )); then
+  OPENAI_API_KEY="$(op read --account my.1password.com 'op://Personal/Backrs - OpenAI key - Local Dev/credential' 2>/dev/null)"
+fi
+export OPENAI_API_KEY
 
 # Queue integration test suites behind the machine-wide suite lock (shared with genba).
 [[ -f "$HOME/dev/backrs/scripts/test-queue.zsh" ]] && source "$HOME/dev/backrs/scripts/test-queue.zsh"
