@@ -7,6 +7,9 @@
 // custom settings, run the `open default settings` command
 // from the command palette or from `Zed` application menu.
 {
+  "disable_ai": true,
+  "cli_default_open_behavior": "existing_window",
+  "show_wrap_guides": true,
   "edit_predictions": {
     "provider": "zed"
   },
@@ -32,7 +35,7 @@
   "icon_theme": "Catppuccin Macchiato",
   "agent": {
     "default_profile": "write",
-    "dock": "right",
+    "dock": "left",
     "default_model": {
       "provider": "zed.dev",
       "model": "claude-sonnet-4"
