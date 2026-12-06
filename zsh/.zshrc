@@ -8,7 +8,9 @@
 # --------------------------------------------------------------------------
 # Environment Variables & Paths
 # --------------------------------------------------------------------------
-# Set Homebrew path
+# Keep PATH entries unique. Homebrew is prepended again here because macOS path_helper
+# (/etc/zprofile) moves system dirs ahead of the .zshenv entry in login shells.
+typeset -U path PATH
 export PATH="/opt/homebrew/bin:$PATH"
 
 # Add local bin directory to PATH
@@ -41,8 +43,14 @@ export PATH="$PATH:$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/tools:$ANDROID_S
 # Set path to your oh-my-zsh installation
 export ZSH="$HOME/.oh-my-zsh"
 
-# Disable automatic oh‑my‑zsh updates (optional)
-export DISABLE_AUTO_UPDATE=true
+# No OMZ theme: Starship draws the prompt
+ZSH_THEME=""
+
+# Skip compaudit's directory-permission scan on every shell (single-user machine)
+ZSH_DISABLE_COMPFIX=true
+
+# Remind about OMZ updates instead of never updating
+zstyle ':omz:update' mode reminder
 
 # --------------------------------------------------------------------------
 # Plugin Configuration
@@ -61,9 +69,7 @@ if [[ -x "$(command -v aws)" ]]; then
   plugins+=(aws)
 fi
 
-if [[ -x "$(command -v brew)" ]]; then
-  plugins+=(brew)
-fi
+plugins+=(brew)   # Homebrew is always installed (bootstrap.sh)
 
 # yazi wrapper
 function yz() {
@@ -75,24 +81,8 @@ function yz() {
 	rm -f -- "$tmp"
 }
 
-# --------------------------------------------------------------------------
-# Completion System Optimization
-# --------------------------------------------------------------------------
-autoload -Uz compinit
-# Use cached completions if the dump is up-to-date; otherwise, rebuild
-if [ "$(date +'%j')" != "$(stat -f '%Sm' -t '%j' ~/.zcompdump 2>/dev/null)" ]; then
-  compinit
-else
-  compinit -C
-fi
-
-# Background precompilation of zcompdump for a faster next shell start
-{
-  zcompdump="${ZDOTDIR:-$HOME}/.zcompdump"
-  if [[ -s "$zcompdump" && (! -s "${zcompdump}.zwc" || "$zcompdump" -nt "${zcompdump}.zwc") ]]; then
-    zcompile "$zcompdump"
-  fi
-} &!
+# Completion: Oh My Zsh runs compinit once (with a cached dump) and compiles the dump;
+# zsh-autocomplete hooks in after it. Don't call compinit here: a second call doubles startup work.
 
 # --------------------------------------------------------------------------
 # Load oh-my-zsh & Custom Settings
@@ -120,11 +110,6 @@ fi
 
 # Initialize Starship Prompt (if used)
 eval "$(starship init zsh)"
-
-# Configure zsh-syntax-highlighting styles (optional)
-(( ${+ZSH_HIGHLIGHT_STYLES} )) || typeset -A ZSH_HIGHLIGHT_STYLES
-ZSH_HIGHLIGHT_STYLES[path]=none
-ZSH_HIGHLIGHT_STYLES[path_prefex]=none
 
 # Initialize zoxide for smarter directory navigation (skip in Claude Code)
 if [[ "$CLAUDECODE" != "1" ]]; then
